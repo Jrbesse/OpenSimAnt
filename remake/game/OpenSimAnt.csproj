@@ -26,11 +26,18 @@
     <ProjectReference Include="..\src\OpenSimAnt.Data\OpenSimAnt.Data.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="com.IvanMurzak.ReflectorNet" Version="5.5.1" />
-    <PackageReference Include="com.IvanMurzak.McpPlugin" Version="8.19.0" />
-    <PackageReference Include="com.IvanMurzak.Rql" Version="0.3.0" Condition="'$(Configuration)' != 'ExportDebug' and '$(Configuration)' != 'ExportRelease'" />
-    <PackageReference Include="com.IvanMurzak.CodeExec" Version="0.4.0" Condition="'$(GodotMcpCodeExecInGame)' == 'true' or ('$(Configuration)' != 'ExportDebug' and '$(Configuration)' != 'ExportRelease')" />
-    <PackageReference Include="com.IvanMurzak.CodeExec.Roslyn" Version="0.4.0" Condition="'$(GodotMcpCodeExecInGame)' == 'true' or ('$(Configuration)' != 'ExportDebug' and '$(Configuration)' != 'ExportRelease')" />
+    <!-- No ReflectorNet package pin: Godot-MCP 0.45.0's McpPlugin 9.0.0 carries the
+         types in the same namespaces (migration: https://github.com/IvanMurzak/MCP-Plugin-dotnet/blob/main/docs/migration-reflectornet.md).
+         Leaving the old 5.5.1 reference in fails the build with MCPP001. -->
+    <PackageReference Include="com.IvanMurzak.McpPlugin" Version="9.0.0" />
+    <!-- New in Godot-MCP 0.45.0: the addon's Rql tool formats live here in the
+         McpPlugin.Rql package; this is the only 0.45.0-required package the csproj
+         did not already pin, so it had to be added directly rather than via the
+         nightly envelope's pin-update override. -->
+    <PackageReference Include="com.IvanMurzak.McpPlugin.Rql" Version="9.0.0" />
+    <PackageReference Include="com.IvanMurzak.Rql" Version="0.6.0" Condition="'$(Configuration)' != 'ExportDebug' and '$(Configuration)' != 'ExportRelease'" />
+    <PackageReference Include="com.IvanMurzak.CodeExec" Version="0.5.1" Condition="'$(GodotMcpCodeExecInGame)' == 'true' or ('$(Configuration)' != 'ExportDebug' and '$(Configuration)' != 'ExportRelease')" />
+    <PackageReference Include="com.IvanMurzak.CodeExec.Roslyn" Version="0.5.1" Condition="'$(GodotMcpCodeExecInGame)' == 'true' or ('$(Configuration)' != 'ExportDebug' and '$(Configuration)' != 'ExportRelease')" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" Condition="'$(GodotMcpCodeExecInGame)' == 'true' or ('$(Configuration)' != 'ExportDebug' and '$(Configuration)' != 'ExportRelease')" />
   </ItemGroup>
   <ItemGroup>
