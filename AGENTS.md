@@ -91,7 +91,7 @@ shot --project remake/game --self-flag '--screenshot={out} --frames=240 --clean'
 
 ## 5. The Godot editor bridge
 
-Since 2026-11-05 the editor runs **on the Hermes box** (the agent's Linux container), not on the owner's Windows box (`eagle1`). It is a systemd service (`godot-editor.service`) on the sessions' clone `~/work/SimAnt-Evolved`, drawing on a virtual display (`:99`, 1280x1024, software GL). It runs the Godot-MCP addon (version per `simant_mcp_envelope.py status --line`, the linux-x64 server build) and exposes 14 tools. **0.35.0 was promoted to the permanent pin on 2026-11-06** after a night of use (`com.IvanMurzak.McpPlugin` 8.19.0 in `remake/game/OpenSimAnt.csproj`); newer releases are tried as experiments and the known-good fallback copy rolls forward on every verified upgrade — see §10. The editor **is** the server: if it stops, systemd restarts it within seconds, a watchdog restarts it after ~15 minutes without an answer, and it is restarted fresh at 00:45 Central before the nightly sessions.
+Since 2026-11-05 the editor runs **on the Hermes box** (the agent's Linux container), not on the owner's Windows box (`eagle1`). It is a systemd service (`godot-editor.service`) on the sessions' clone `~/work/SimAnt-Evolved`, drawing on a virtual display (`:99`, 1280x1024, software GL). It runs the Godot-MCP addon (version per `simant_mcp_envelope.py status --line`, the linux-x64 server build) and exposes 14 tools. **0.45.0 was promoted to the permanent pin on 2026-12-01** (`com.IvanMurzak.McpPlugin` 9.0.0 in `remake/game/OpenSimAnt.csproj`); newer releases are tried as experiments and the known-good fallback copy rolls forward on every verified upgrade — see §10. The editor **is** the server: if it stops, systemd restarts it within seconds, a watchdog restarts it after ~15 minutes without an answer, and it is restarted fresh at 00:45 Central before the nightly sessions.
 
 - **Endpoint:** `http://127.0.0.1:25901/mcp`, loopback only. The port is derived from the project's absolute path, so it changes if the clone moves; `godot-cli status <project>` prints the truth. (The `/p/<pin>` route is only needed when one server hosts several projects.)
 - **Tools:** `script-create`, `script-update`, `script-read`, `script-delete`, `script-attach-to-node`, `script-build`, `script-validate`, `script-execute`, `rql-query`, `rql-mutate`, `rql-schema`, `screenshot-viewport`, `screenshot-camera`, `screenshot-isolated`. There is no `play_scene`, no `reflection-method-*`, no `console-get-logs`.
@@ -188,5 +188,11 @@ after it has earned it. Nobody installs an addon by hand; `simant_mcp_envelope.p
   snapshot step; a manual `cp -a` + repoint still works as an emergency procedure.
 - **A failed experiment never gets left installed.** `upgrade` restores the known-good addon if the build
   against the new pin breaks, and the preflight covers the case where it builds but does not serve.
-- Verified 2026-11-06: 0.35.0 promoted (pin 8.19.0, server 9.4.0, bridge healthy, `upgrade v0.35.0` re-stage
-  23 s end to end), and a fake newer tag fails safe (`Staging Godot-MCP 9.9.9 failed ... bridge stays on 0.35.0`).
+- **A new release can carry a new package.** 0.45.0 required `com.IvanMurzak.McpPlugin.Rql` — a package the
+  csproj had never pinned, so the envelope's override (which only updates pins that exist) could not land it;
+  the reference went into the csproj by hand at promotion, plus the **removed** `com.IvanMurzak.ReflectorNet`
+  pin (McpPlugin 9.0.0 carries those types itself; keeping it fails the build with MCPP001).
+- Verified 2026-12-01: 0.45.0 promoted (pin 9.0.0 / server 9.6.5.0, bridge healthy, `upgrade v0.45.0` +
+  `promote --yes` end to end, Release build 0 errors). Verified 2026-11-06: 0.35.0 promoted (pin 8.19.0,
+  server 9.4.0, `upgrade v0.35.0` re-stage 23 s end to end), and a fake newer tag fails safe
+  (`Staging Godot-MCP 9.9.9 failed ... bridge stays on 0.35.0`).
